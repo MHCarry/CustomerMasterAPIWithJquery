@@ -1,0 +1,6 @@
+@CustomerMasterAPIWithJquery_HostAddress = http://localhost:5010
+
+GET {{CustomerMasterAPIWithJquery_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,291 @@
+﻿@{
+    ViewBag.Title = "Customer Master";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Customer Master</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .box {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .box-header {
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 15px;
+        }
+
+        .box-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+        }
+
+        .btn {
+            min-width: 100px;
+            margin: 5px;
+        }
+
+        textarea {
+            resize: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ================== Search Section ================== -->
+        <section id="CustomerSearch">
+            <div class="box">
+                <div class="box-header"><h3 class="box-title">Search Customer</h3></div>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <label>Customer Code</label>
+                            <select id="CustomerCode" class="form-control"><option value="">-Select-</option></select>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <select id="CustomerName" class="form-control"><option value="">-Select-</option></select>
+                        </div>
+                    </div>
+                    <div class="col-md-2" style="display:flex; align-items:end;">
+                        <button id="btnSearchCustomer" class="btn btn-primary btn-block">Search</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================== Customer Information Section ================== -->
+        <input type="hidden" id="CustomerID" />
+        <section id="CustomerInfo">
+            <div class="box">
+                <div class="box-header"><h3 class="box-title">Customer Information</h3></div>
+                <div class="row">
+                    <!-- Left Column -->
+                    <div class="col-md-6">
+                        <div class="form-group"><label>Customer Code</label><input type="text" id="CustCode" class="form-control" readonly /></div>
+                        <div class="form-group"><label>Customer Name</label><input type="text" id="CustomerNameInput" class="form-control" /></div>
+                        <div class="form-group"><label>Contact Person</label><input type="text" id="ContactPerson" class="form-control" /></div>
+                        <div class="form-group"><label>Branch</label><select id="BranchId" class="form-control"><option value="">-Select-</option></select></div>
+                        <div class="form-group"><label>Address 1</label><input type="text" id="Address1" class="form-control" /></div>
+                        <div class="form-group"><label>Address 2</label><input type="text" id="Address2" class="form-control" /></div>
+                        <div class="form-group"><label>Email</label><input type="text" id="EmailId" class="form-control" /></div>
+                        <div class="form-group"><label>Mobile</label><input type="text" id="Mobile" class="form-control" /></div>
+                        <div class="form-group"><label>Telephone</label><input type="text" id="Telephone" class="form-control" /></div>
+                    </div>
+                    <!-- Right Column -->
+                    <div class="col-md-6">
+                        <div class="form-group"><label>Website</label><input type="text" id="Website" class="form-control" /></div>
+                        <div class="form-group"><label>GSTIN</label><input type="text" id="GSTIN" class="form-control" /></div>
+                        <div class="form-group"><label>Fax</label><input type="text" id="Fax" class="form-control" /></div>
+                        <div class="form-group"><label>Country</label><select id="CountryId" class="form-control"><option value="">-Select-</option></select></div>
+                        <div class="form-group"><label>State</label><select id="StateId" class="form-control"><option value="">-Select-</option></select></div>
+                        <div class="form-group"><label>City</label><select id="CityId" class="form-control"><option value="">-Select-</option></select></div>
+                        <div class="form-group"><label>Pin Code</label><input type="text" id="PinCode" class="form-control" /></div>
+                        <div class="form-group"><label>Remarks</label><textarea id="Remarks" class="form-control" rows="3"></textarea></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================== Action Buttons ================== -->
+        <section id="CustomerActionMenu" class="text-center">
+            <button id="btnSaveCustomer" class="btn btn-success">Save</button>
+            <button id="btnUpdateCustomer" class="btn btn-warning">Update</button>
+            <button id="btnClearCustomer" class="btn btn-info">Clear</button>
+        </section>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(() => {
+            const apiBase = "https://localhost:7240/api/CustomerMasterAPI";
+
+            // 1. Initial Load Functions
+            const generateNextCustomerCode = () => {
+                $.get(`${apiBase}/nextcode`, res => $('#CustCode').val(res.customerCode || 'SMCX001'));
+            };
+
+            const loadDropdowns = () => {
+                $.get(`${apiBase}/branches`, data => {
+                    const $ddl = $('#BranchId').empty().append('<option value="">-Select-</option>');
+                    $.each(data, (_, item) => $ddl.append(`<option value="${item.value}">${item.text}</option>`));
+                });
+                $.get(`${apiBase}/countries`, data => {
+                    const $ddl = $('#CountryId').empty().append('<option value="">-Select-</option>');
+                    $.each(data, (_, item) => $ddl.append(`<option value="${item.value}">${item.text}</option>`));
+                });
+            };
+
+            const loadAllCustomers = () => {
+                $.get(apiBase, data => {
+                    console.log("Customers for Dropdown:", data); // DEBUG: Check if data is coming
+                    const $code = $('#CustomerCode').empty().append('<option value="">-Select-</option>');
+                    const $name = $('#CustomerName').empty().append('<option value="">-Select-</option>');
+                    $.each(data, (_, c) => {
+                        $code.append(`<option value="${c.custCode}">${c.custCode}</option>`);
+                        $name.append(`<option value="${c.customerName}">${c.customerName}</option>`);
+                    });
+                }).fail(err => console.error("Error loading customers:", err));
+            };
+
+            // 2. Cascading Dropdown Logic
+            $('#CountryId').change(function () {
+                const countryId = $(this).val();
+                $('#StateId, #CityId').empty().append('<option value="">-Select-</option>');
+                if (!countryId) return;
+
+                $.get(`${apiBase}/states/${countryId}`, data => {
+                    const $ddl = $('#StateId');
+                    $.each(data, (_, item) => $ddl.append(`<option value="${item.value}">${item.text}</option>`));
+                });
+            });
+
+            $('#StateId').change(function () {
+                const stateId = $(this).val();
+                $('#CityId').empty().append('<option value="">-Select-</option>');
+                if (!stateId) return;
+
+                $.get(`${apiBase}/cities/${stateId}`, data => {
+                    const $ddl = $('#CityId');
+                    $.each(data, (_, item) => $ddl.append(`<option value="${item.value}">${item.text}</option>`));
+                });
+            });
+
+            // 3. Form Data Handling
+            const collectForm = () => ({
+                Id: parseInt($('#CustomerID').val()) || 0,
+                CustCode: $('#CustCode').val(),
+                CustomerName: $('#CustomerNameInput').val(),
+                ContactPerson: $('#ContactPerson').val(),
+                BranchId: parseInt($('#BranchId').val()) || null,
+                Address1: $('#Address1').val(),
+                Address2: $('#Address2').val(),
+                CountryId: parseInt($('#CountryId').val()) || null,
+                StateId: parseInt($('#StateId').val()) || null,
+                CityId: parseInt($('#CityId').val()) || null,
+                PinCode: $('#PinCode').val(),
+                EmailID: $('#EmailId').val(),
+                Mobile: $('#Mobile').val(),
+                Telephone: $('#Telephone').val(),
+                Fax: $('#Fax').val(),
+                Website: $('#Website').val(),
+                GSTIN: $('#GSTIN').val(),
+                Remarks: $('#Remarks').val()
+            });
+
+            const fillForm = c => {
+                $('#CustomerID').val(c.id);
+                $('#CustCode').val(c.custCode);
+                $('#CustomerNameInput').val(c.customerName);
+                $('#ContactPerson').val(c.contactPerson);
+                $('#BranchId').val(c.branchId);
+                $('#Address1').val(c.address1);
+                $('#Address2').val(c.address2);
+                $('#PinCode').val(c.pinCode);
+                $('#EmailId').val(c.emailID);
+                $('#Mobile').val(c.mobile);
+                $('#Telephone').val(c.telephone);
+                $('#Fax').val(c.fax);
+                $('#Website').val(c.website);
+                $('#GSTIN').val(c.gstin);
+                $('#Remarks').val(c.remarks);
+
+                if (c.countryId) {
+                    $('#CountryId').val(c.countryId).trigger('change');
+                    setTimeout(() => {
+                        if (c.stateId) {
+                            $('#StateId').val(c.stateId).trigger('change');
+                            setTimeout(() => $('#CityId').val(c.cityId), 500);
+                        }
+                    }, 500);
+                }
+            };
+
+            const clearForm = () => {
+                $('#CustomerInfo input, #CustomerInfo select, #CustomerInfo textarea').val('');
+                $('#CustomerID').val('');
+                $('#StateId, #CityId').empty().append('<option value="">-Select-</option>');
+                generateNextCustomerCode();
+            };
+
+            // 4. Button Click Events
+            $('#btnSaveCustomer').click(() => {
+                $.ajax({
+                    url: apiBase, type: 'POST', contentType: 'application/json',
+                    data: JSON.stringify(collectForm()),
+                    success: res => { alert(res.message); clearForm(); loadAllCustomers(); },
+                    error: err => alert(`Error: ${err.responseText}`)
+                });
+            });
+
+            $('#btnUpdateCustomer').click(() => {
+                const id = $('#CustomerID').val();
+                if (!id) return alert("Select a customer first.");
+                $.ajax({
+                    url: `${apiBase}/${id}`, type: 'PUT', contentType: 'application/json',
+                    data: JSON.stringify(collectForm()),
+                    success: res => { alert(res.message); clearForm(); loadAllCustomers(); },
+                    error: err => alert(`Error: ${err.responseText}`)
+                });
+            });
+
+            $('#btnSearchCustomer').click(() => {
+                const code = $('#CustomerCode').val();
+                const name = $('#CustomerName').val();
+                if (!code && !name) return alert("Please select a customer.");
+                $.get(apiBase, data => {
+                    const cust = code ? data.find(c => c.custCode === code) : data.find(c => c.customerName === name);
+                    cust ? fillForm(cust) : alert("No customer found.");
+                });
+            });
+
+            $('#btnClearCustomer').click(clearForm);
+
+            // 5. Sync Search Dropdowns
+            $('#CustomerCode').change(function() {
+                const code = $(this).val();
+                $.get(apiBase, data => {
+                    const cust = data.find(c => c.custCode === code);
+                    $('#CustomerName').val(cust ? cust.customerName : '');
+                });
+            });
+
+            $('#CustomerName').change(function() {
+                const name = $(this).val();
+                $.get(apiBase, data => {
+                    const cust = data.find(c => c.customerName === name);
+                    $('#CustomerCode').val(cust ? cust.custCode : '');
+                });
+            });
+
+            // Initialization
+            loadDropdowns();
+            loadAllCustomers();
+            generateNextCustomerCode();
+        });
+    </script>
+
+</body>
+</html>
